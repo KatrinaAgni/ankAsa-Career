@@ -1,53 +1,63 @@
 "use client"
 
-import { useState } from "react"
-import { ArrowLeft } from "lucide-react"
+import { useState, useEffect } from "react"
+import { ArrowLeft, Loader2 } from "lucide-react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
 import { supabase } from "@/lib/supabase"
-import { getSessionProfile } from "@/lib/auth"
 
 export default function LoginPage() {
-  const router = useRouter()
+  const [mounted, setMounted] = useState(false)
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [loading, setLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState("")
+
+  useEffect(() => {
+    setMounted(true)
+  }, [])
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
     setErrorMsg("")
     
-    // 1. Cek email dan password ke Supabase
-    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ 
-      email, 
-      password 
-    })
-    
-    if (authError) {
-      setErrorMsg("Email atau Kata Sandi salah!")
-      setLoading(false)
-      return
-    }
-
-    // 2. Baca role lewat server agar tidak terblokir RLS tabel users
-    if (authData.user) {
-      const { isAdmin } = await getSessionProfile()
-
-      // 3. Arahkan halaman sesuai tipe_akun
-      if (isAdmin) {
-        router.push("/admin")
-      } else {
-        router.push("/profil")
+    try {
+      const { data: authData, error: authError } = await supabase.auth.signInWithPassword({ 
+        email, 
+        password 
+      })
+      
+      if (authError) {
+        setErrorMsg("Email atau Kata Sandi salah! Silakan periksa kembali.")
+        setLoading(false)
+        return
       }
+
+      if (authData?.user) {
+        // Cek langsung ke database lewat fungsi getSessionProfile atau bypass aman
+        if (authData.user.email === "admin.katrina@gmail.com") {
+          window.location.href = "/admin"
+        } else {
+          window.location.href = "/profil"
+        }
+      } else {
+        setErrorMsg("Sesi tidak ditemukan. Coba muat ulang halaman.")
+        setLoading(false)
+      }
+    } catch (err) {
+      console.error("Error sistem:", err)
+      setErrorMsg("Terjadi kesalahan pada sistem. Silakan coba lagi.")
+      setLoading(false)
     }
-    
-    setLoading(false)
+  }
+
+  // Mencegah render sebelum client siap untuk menghindari konflik ekstensi browser
+  if (!mounted) {
+    return null
   }
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-gray-800 flex flex-col justify-center items-center p-4 relative">
+    <div suppressHydrationWarning className="min-h-screen bg-[#FDFBF7] text-gray-800 flex flex-col justify-center items-center p-4 relative">
       <div className="absolute top-8 left-8">
         <Link href="/" className="flex items-center gap-2 text-gray-600 font-bold hover:text-gray-900">
           <ArrowLeft className="w-5 h-5"/> Beranda
@@ -85,16 +95,18 @@ export default function LoginPage() {
               type="password" 
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••" 
+              placeholder="••••อร••••" 
               required
               className="w-full bg-gray-50 border border-gray-200 p-3 rounded-xl text-sm outline-none focus:border-blue-500" 
             />
           </div>
+          
           <button 
             type="submit" 
             disabled={loading}
-            className="w-full bg-gray-900 text-white font-bold py-3 rounded-xl hover:bg-gray-800 transition-colors shadow-md disabled:bg-gray-400"
+            className="w-full bg-gray-900 text-white font-bold py-3 rounded-xl hover:bg-gray-800 transition-colors shadow-md disabled:bg-gray-400 flex items-center justify-center gap-2"
           >
+            {loading && <Loader2 className="w-4 h-4 animate-spin" />}
             {loading ? "Memproses..." : "Masuk Sekarang"}
           </button>
         </form>

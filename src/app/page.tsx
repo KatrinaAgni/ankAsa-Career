@@ -420,7 +420,7 @@ export default function Home() {
                   5,000+
                 </p>
                 <p className="text-xs text-gray-500 font-bold uppercase mt-1">
-                  Mahasiswa Terbantu
+                  Target Siswa/Mahasiswa
                 </p>
               </div>
               <div>
@@ -428,7 +428,7 @@ export default function Home() {
                   1,200+
                 </p>
                 <p className="text-xs text-gray-500 font-bold uppercase mt-1">
-                  Mitra Lowongan Kerja
+                  Lowongan Kerja
                 </p>
               </div>
               <div>
@@ -929,10 +929,10 @@ export default function Home() {
               </h4>
               <div className="space-y-3 text-blue-100/80 font-medium text-xs md:text-sm">
                 <a
-                  href="mailto:contact@ankasa.com"
+                  href="mailto:ankasahub@gmail.com"
                   className="flex items-center gap-3 hover:text-[#5de0e6] transition-colors justify-center md:justify-start"
                 >
-                  <Mail className="h-4 w-4" /> <span>contact@ankasa.com</span>
+                  <Mail className="h-4 w-4" /> <span>ankasahub@gmail.com</span>
                 </a>
                 <a
                   href="https://instagram.com/ankasa.hub"

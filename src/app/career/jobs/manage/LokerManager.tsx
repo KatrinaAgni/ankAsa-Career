@@ -152,11 +152,12 @@ export default function LokerManager() {
     <div className="min-h-screen bg-[#FDFBF7] text-gray-800 font-sans">
       <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/80 backdrop-blur-md shadow-sm">
         <div className="container mx-auto flex h-14 items-center justify-between gap-4 px-4 md:px-6">
+          {/* PERBAIKAN: Mengarahkan kembali langsung ke halaman utama Career */}
           <Link
-            href="/career/jobs"
+            href="/career"
             className="flex items-center gap-2 text-gray-600 hover:text-[#004aad] font-bold text-sm transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" /> Kembali ke Loker
+            <ArrowLeft className="w-4 h-4" /> Kembali ke Career
           </Link>
           <button
             type="button"

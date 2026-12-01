@@ -76,6 +76,76 @@ function waLink(message: string) {
   return `https://wa.me/${NOMOR_WA}?text=${encodeURIComponent(message)}`;
 }
 
+function EbookPageOnePreview({
+  ebook,
+  isAdmin,
+}: {
+  ebook: Ebook;
+  isAdmin: boolean;
+}) {
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    async function loadPreview() {
+      setLoading(true);
+      try {
+        const res = await fetch(`/api/ebooks/${ebook.id}/preview`);
+        const json = await res.json().catch(() => null);
+        if (!active) return;
+        setPreviewUrl(json?.url ?? null);
+      } catch {
+        if (active) setPreviewUrl(null);
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    loadPreview();
+    return () => {
+      active = false;
+    };
+  }, [ebook.id]);
+
+  const pageOneSrc = previewUrl
+    ? `${previewUrl}${previewUrl.includes("#") ? "&" : "#"}page=1&toolbar=0&navpanes=0`
+    : null;
+
+  return (
+    <div className="flex-grow bg-white border border-gray-100 rounded-xl shadow-inner relative overflow-hidden min-h-[240px]">
+      {loading ? (
+        <div className="h-full min-h-[240px] flex items-center justify-center text-gray-400">
+          <Loader2 className="w-5 h-5 animate-spin" />
+        </div>
+      ) : pageOneSrc ? (
+        <iframe
+          src={pageOneSrc}
+          title={`Preview Halaman 1 - ${ebook.judul}`}
+          className="w-full h-64 border-0 pointer-events-none"
+        />
+      ) : (
+        <div className="p-4 text-[11px] text-gray-500 space-y-1.5">
+          <h4 className="font-bold text-gray-800">{ebook.judul}</h4>
+          <p className="text-gray-600 line-clamp-4">
+            {ebook.deskripsi || "Preview halaman 1 belum tersedia untuk buku ini."}
+          </p>
+        </div>
+      )}
+
+      {!isAdmin && (
+        <div className="absolute inset-0 bg-white/45 backdrop-blur-[1.5px] flex items-center justify-center flex-col p-4 text-center">
+          <div className="p-3 bg-white text-[#004aad] rounded-full shadow-md mb-2">
+            <Lock className="w-5 h-5" />
+          </div>
+          <span className="font-extrabold text-gray-800 text-xs bg-white px-3 py-1 rounded-full shadow-sm border border-gray-100">
+            Preview Halaman 1 • Akses Penuh Terkunci
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function StudyPage() {
   const [activeMenu, setActiveMenu] = useState("katalog");
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -349,10 +419,6 @@ export default function StudyPage() {
       setReaderLoading(false);
     }
   }
-
-  const waRequestGlobal = waLink(
-    "Halo Admin Ankasa, saya ingin request buku. Mohon info selengkapnya."
-  );
 
   // State form request buku
   const [requestModalOpen, setRequestModalOpen] = useState(false);
@@ -651,37 +717,14 @@ export default function StudyPage() {
                           <div className="flex-1 bg-gray-50/80 rounded-2xl border border-gray-200/60 p-4 flex flex-col relative overflow-hidden min-h-[220px]">
                             <div className="text-[10px] font-extrabold text-gray-400 mb-2 text-center uppercase tracking-wider">
                               {isAdmin
-                                ? "Pratinjau Penuh (Admin)"
+                                ? "Pratinjau Halaman 1 (Admin)"
                                 : "Preview Terbatas (Halaman 1)"}
                             </div>
-                            <div className="flex-grow bg-white border border-gray-100 rounded-xl shadow-inner p-4 text-[11px] text-gray-400 overflow-hidden relative">
-                              <h4 className="font-bold text-gray-800 mb-1">
-                                BAB 1 — PENDAHULUAN & KONSEP
-                              </h4>
-                              <p className="mb-2 text-gray-600">
-                                Modul ini dirancang khusus untuk mempermudah pemahaman konsep dasar akademik secara sistematis...
-                              </p>
-                              <p
-                                className={
-                                  isAdmin
-                                    ? "text-gray-500"
-                                    : "blur-[3px] select-none text-gray-300"
-                                }
-                              >
-                                Ini adalah konten halaman yang disamarkan. Anda perlu membeli e-book resmi ini untuk mengakses seluruh isi bab dan materi lengkap tanpa batasan.
-                              </p>
 
-                              {!isAdmin && (
-                                <div className="absolute inset-0 bg-white/70 backdrop-blur-[2px] flex items-center justify-center flex-col p-4 text-center">
-                                  <div className="p-3 bg-white text-[#004aad] rounded-full shadow-md mb-2">
-                                    <Lock className="w-5 h-5" />
-                                  </div>
-                                  <span className="font-extrabold text-gray-800 text-xs bg-white px-3 py-1 rounded-full shadow-sm border border-gray-100">
-                                    Akses Penuh Terkunci
-                                  </span>
-                                </div>
-                              )}
-                            </div>
+                            <EbookPageOnePreview
+                              ebook={ebook}
+                              isAdmin={isAdmin}
+                            />
 
                             {isAdmin && (
                               <button
